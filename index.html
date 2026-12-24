@@ -1,0 +1,438 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Waveroom — Creative tools</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#121115;color:#f7f4f0;font:16px 'Segoe UI',sans-serif;--l:#bc9bff;--m:#ff707c;--accent:var(--l);color-scheme:dark}
+body.visual{--accent:var(--m)}
+header,.brand,nav button,.row,.actions,.pick,.drop,.browse,.format,small{display:flex;align-items:center;gap:12px}
+header{width:min(1200px,91%);margin:auto;padding:26px 0;position:relative;z-index:2}
+.brand{font-weight:750;font-size:25px;letter-spacing:-1.1px;gap:8px;margin-right:18px}
+svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+.brand svg{width:37px;height:37px;stroke-width:3;color:var(--l)}
+small{margin-left:auto;color:#b5afb9;gap:8px}
+i{width:8px;height:8px;border-radius:50%;background:var(--m);box-shadow:0 0 8px #ff55556b}
+button,a,input,select{font:inherit;color:inherit;border-radius:9px;border:1px solid #45414d;background:#1d1b21;padding:12px 16px;min-width:0}
+button,a,.drop,select{cursor:pointer;font-weight:600;text-decoration:none}
+button:hover,a:hover,.drop:hover,select:hover,.drag{border-color:var(--accent);color:var(--accent)}
+:focus-visible,.drop:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+.browse{font-size:14px;padding:10px 14px;background:none}
+.browse svg{width:16px;height:16px}
+main{width:min(1200px,91%);margin:auto;position:relative;min-height:calc(100svh - 152px);padding:clamp(44px,10vh,130px) 0 65px}
+nav{position:absolute;top:calc(clamp(44px,10vh,130px) + 158px);display:grid;gap:8px}
+nav button{background:none;color:#aca6b4;border-color:transparent;font-size:15px;padding:13px 14px}
+nav button:first-child{--accent:var(--l)}
+nav button:last-child{--accent:var(--m)}
+nav .active{color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent);border-color:color-mix(in srgb,var(--accent) 44%,transparent)}
+#box{width:min(620px,100%);margin:auto;text-align:center}
+canvas{width:220px;height:62px;display:block;margin:auto;mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+h1{font-size:clamp(34px,4vw,52px);line-height:1.15;letter-spacing:-.055em;margin:12px 0}
+p{margin:0;color:#bcb6c3;line-height:1.5}
+form{display:grid;gap:18px;margin:32px 0 0;text-align:left}
+label{display:grid;gap:7px;font-size:14px;min-width:0;color:#c8c1cd;flex:1}
+input,select{width:100%;font-size:16px;color:#fff}
+input[type=color]{height:46px;padding:5px}
+.pick{padding:8px 9px 8px 19px;border:2px solid #62586e;background:#1b191f;border-radius:15px;box-shadow:0 4px #09080b;color:#aba3b6}
+.pick:focus-within{border-color:var(--accent)}
+.pick input[type=url]{background:none;border:none;outline:none;padding:12px 0}
+input::placeholder{color:#a09aa9}
+.drop{position:relative;justify-content:center;flex:none;color:#f6f1fa;background:#302b38;border:1px solid #706779;border-radius:9px;padding:12px 17px;font-size:15px;gap:8px}
+.drop input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer;padding:0}
+.pick.image{padding:0;border:0}
+.image .drop{width:100%;padding:34px 8px;flex-direction:column;background:#211b20;border:2px dashed #8f5e66;font-size:17px}
+.image svg{color:var(--m);width:32px;height:32px}
+.image .drop:hover,.image.drag .drop{border-color:var(--m)}
+.hint{font-size:13px;text-align:center;color:#a39baa;overflow-wrap:anywhere;margin-top:-6px}
+.actions{justify-content:space-between;margin-top:6px}
+.format{flex:none;font-size:15px}
+.format select{text-transform:uppercase;width:115px}
+.go,a{background:var(--accent);color:#19141f;border:1px solid #ffffff47;box-shadow:0 3px color-mix(in srgb,var(--accent) 55%,black);padding:13px 30px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px}
+.go:hover,a:hover{color:#151018;filter:brightness(1.08)}
+.go:active{transform:translateY(2px);box-shadow:none}
+.go:only-child{width:100%}
+#result:not(:empty){display:grid;gap:15px;margin-top:26px}
+video,audio,img{width:100%;max-height:260px;object-fit:contain}
+footer{text-align:center;font-size:12px;color:#938d9d;padding:12px 16px}
+dialog{color:inherit;background:#1b191f;border:1px solid #544d5f;width:min(490px,94%);padding:20px;border-radius:16px;max-height:85svh}
+dialog::backdrop{background:#08070bd9}
+dialog input{background:#121115}
+h2{font-size:15px;color:var(--l);margin:20px 10px 7px}
+section+section h2{color:var(--m)}
+section button{display:flex;align-items:center;width:100%;text-align:left;gap:12px;border:none;background:none;padding:10px;font-size:15px}
+section button:hover{background:#302b36}
+section small{font-size:12px}
+button:disabled{opacity:.6}
+@media(max-width:1140px){#box{margin-right:5%;width:min(620px,72%)}}
+@media(max-width:870px){main{padding:12px 0 42px}nav{position:static;display:flex;justify-content:center;margin-bottom:36px}#box{margin:auto;width:min(620px,100%)}nav button{font-size:14px;padding:10px;gap:7px}header{padding:18px 0;justify-content:space-between}header small{display:none}}
+@media(max-width:540px){.brand{font-size:21px;margin:0}.browse{font-size:13px;padding:9px;gap:5px}.pick:not(.image){display:grid;grid-template-columns:auto 1fr;padding:8px 12px 12px;gap:6px}.drop{grid-column:1/-1}.actions{gap:8px}.go{padding:13px 18px}.format{gap:6px;font-size:14px}.format select{width:88px;padding:12px 6px}canvas{width:180px;height:50px}form{margin-top:23px}.actions{flex-wrap:wrap}.go{flex:auto}}
+
+
+body{background:#0c0c11;color:#f6f4fb;--l:#bea3ff;--m:#ff798a}
+.brand,h1{font-family:Georgia,serif;font-style:italic;font-weight:700}
+.brand{font-size:27px}
+h1{font-size:clamp(36px,4.6vw,64px);letter-spacing:-.06em}
+#art{width:min(310px,80%);height:56px;mask-image:none}
+#matrix{position:absolute;left:0;top:70px;width:100%;height:clamp(300px,42vh,520px);pointer-events:none;mask:none}
+header{display:grid;grid-template-columns:1fr auto 1fr;width:min(1360px,92%)}
+header small{font-size:13px}
+i{background:#be9aff;box-shadow:0 0 10px #b885ff80}
+#bar,#quick{display:flex;align-items:center;gap:4px}
+#bar{background:#17171e;padding:4px;border:1px solid #2c2c36;border-radius:14px}
+#bar button{border:0;background:transparent;font-size:14px;color:#b9b9c8;padding:10px 15px;white-space:nowrap}
+#bar button:hover,#bar .chosen{background:#2c2939;color:#faf9ff}
+#bar .chosen{color:var(--accent)}
+#bar .browse{gap:6px}
+nav button{font-size:14px}
+nav .active{border-color:transparent;background:color-mix(in srgb,var(--accent) 12%,#101015)}
+.pick{background:#17171f;border:1px solid #454251;padding:10px 10px 10px 20px;box-shadow:0 8px 40px #0003}
+.drop{background:#25242f;border-color:#43414f;color:#eeeaf9}
+.go,a{box-shadow:none;color:#17121e;border:none}
+input,select{background:#17171f;border-color:#393746}
+.hint{font-size:13px;color:#9998ac}
+footer{color:#858293}
+dialog{width:min(690px,94%);background:#15151c;border-color:#35343f;padding:18px;box-shadow:0 20px 80px #0009;margin:90px auto auto}
+dialog::backdrop{background:#08080dc9}
+dialog .row{border-bottom:1px solid #30303c;padding-bottom:12px;gap:4px}
+dialog input,dialog .row button{border:0;background:none;padding:8px}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+section button{font-weight:500;font-size:14px;gap:9px;padding:12px 9px}
+section button svg{color:#aaa6bf;width:18px}
+section button:hover{background:#252431;color:white}
+section small{font-size:11px;color:#b6b1c5}
+section .current{background:#262434;color:var(--accent)}
+@media(max-width:1000px){header{display:flex;justify-content:space-between}header small{display:none}}
+@media(max-width:870px){#matrix{top:120px;height:260px}nav{margin-bottom:46px}}
+@media(max-width:760px){header{display:flex;flex-wrap:wrap;gap:12px;padding-bottom:8px}.brand{font-size:23px}#bar{display:contents}#quick{order:3;width:100%;justify-content:center}#bar button{padding:9px 10px;font-size:13px}#bar .browse{border:1px solid #393943}#list{grid-template-columns:1fr;gap:0}dialog{margin-top:5vh}#matrix{top:153px;height:115px}#art{width:52%;height:auto}nav{margin-bottom:36px}#quick button{flex:1}main{padding-top:4px}nav button{padding:8px 12px}#box h1{font-size:clamp(31px,8vw,42px)}}
+@media(max-width:540px){.pick:not(.image){padding:8px 12px 12px}.format{font-size:13px}.hint{font-size:12px}#bar #quick button{padding:9px 4px;font-size:12px}#quick{gap:0}}
+[hidden]{display:none!important}
+#bar{display:flex;position:relative;gap:2px;background:#141419;border-color:#292930}
+#bar>button{display:flex;align-items:center;gap:7px;padding:10px 14px}
+#bar>button svg{width:14px;height:14px;opacity:.76}
+#bar>button[aria-expanded=true]{color:white;background:#303039}
+#bar>button[aria-expanded=true] svg{transform:rotate(180deg)}
+#bar #browse{border-left:1px solid #39383f;border-radius:0 9px 9px 0;margin-left:3px}
+#menu{position:absolute;top:calc(100% + 10px);width:min(328px,calc(100vw - 20px));padding:6px;overflow:auto;overscroll-behavior:contain;border:1px solid #37373f;background:#141419;border-radius:14px;box-shadow:0 18px 56px #000a;z-index:10}
+#menu.full{width:min(946px,calc(100vw - 24px));padding:10px}
+#searchBox{display:flex;position:sticky;top:-10px;z-index:1;background:#141419;border-bottom:1px solid #303039;align-items:center;padding:5px}
+#query{background:none;border:none;padding:10px;font-size:16px}
+#list{display:block}
+.full #list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#menu h2{font-size:13px;color:#c5affc;margin:15px 12px 7px}
+#menu section:nth-child(2) h2{color:#f2a3cd}
+#menu section:nth-child(3) h2{color:#ff8996}
+#bar #list button{border-radius:8px;display:flex;align-items:center;justify-content:flex-start;gap:11px;padding:11px 10px;color:#efedf6;white-space:normal;line-height:1.3;font-size:14px;font-weight:550}
+#bar #list button[aria-current]{background:#23222e;color:var(--accent)}
+#bar #list button:is(:hover,:focus-visible){background:#2b2b35;color:white}
+#list button svg{width:19px;height:19px;color:#b7b5c7}
+#list em{display:block;font:normal 12px/1.4 "Segoe UI",sans-serif;color:#aaa9b8;margin-top:3px}
+#list small{display:block;border:1px solid #44434d;border-radius:6px;font-size:10px;padding:3px 5px}
+#list small.beta{color:#c6b1ff}
+#heading:focus{outline:none}
+@media(max-width:1140px){#box{margin:auto;width:min(620px,100%)}}
+@media(max-width:910px){.full #list{display:block}}
+@media(max-width:760px){
+ header{justify-content:center;padding-bottom:20px}
+ .brand{margin:0}
+ #bar{width:100%;justify-content:space-between;max-width:490px}
+ #bar>button{flex:auto;font-size:13px;padding:10px 4px;gap:3px}
+ #bar #browse{margin:0}
+ #matrix{top:100px;height:145px}
+ main{padding-top:28px}
+ #menu{width:min(400px,calc(100vw - 20px))}
+}
+@media(max-width:540px){#matrix{height:110px;top:101px}}
+@media(max-width:390px){#bar>button{font-size:12px;gap:2px;padding:10px 2px}#bar>button svg{width:11px}}
+</style>
+<header><div class=brand id=brand>Waveroom</div><div id=bar role=navigation aria-label="Creative tools"><button >Audio<svg aria-hidden=true viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><button >Music & Beats<svg aria-hidden=true viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><button >Photos<svg aria-hidden=true viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><button id=browse>All tools<svg aria-hidden=true viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+<div id=menu hidden role=region><div id=searchBox><input id=query type=search placeholder="Search tools or formats…" aria-label="Search all tools"><button aria-label="Close menu" onclick="dismiss(true)">✕</button></div><div id=list></div></div></div><small><i></i>Running locally</small></header>
+<canvas aria-hidden=true id=matrix></canvas><main><article id=box><canvas width=720 height=130 id=art aria-hidden=true></canvas><h1 tabindex=-1 id=heading></h1><p id=description></p><form id=editor></form><div id=result role=status></div></article></main>
+<footer>Local processing · FFmpeg 8.1 (GPL v3+) · Pillow 13 (MIT-CMU)</footer>
+
+<script>
+const paths={upload:'M12 16V3M6 9l6-6 6 6M3 15v6h18v-6',
+logo:'M2 10v4M7 5v14M12 2v20M17 7v10M22 10v4',
+audio:'M2 10v4M7 6v12M12 2v20M17 7v10M22 10v4',
+all:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+visual:'M3 3h18v18H3zM3 17l5-5 4 4 4-6 5 6M8 7a1 1 0 1 0 .1 0',
+search:'M17 17l5 5M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
+arrow:'M5 19 19 5M6 5h13v13',
+convert:'M3 7h18l-5-5M21 17H3l5 5',
+trim:'M9 8L21 20M9 16 21 4M9 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+normalize:'M5 3v9m0 5v4M12 3v4m0 5v9M19 3v11m0 5v2M2 12h6v4H2zM9 7h6v4H9zM16 14h6v4h-6z',
+beat:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M10 8l6 4-6 4z',
+split:'M3 12h5q4 0 4-4t4-4h5m-4-3 4 3-4 3M8 12q4 0 4 4t4 4h5m-4-3 4 3-4 3',
+key:'M2 12h5l3-9 4 18 3-9h5',
+words:'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10a7 7 0 0 0 14 0M12 17v5M8 22h8',
+cover:'M3 3h18v18H3zM18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0M12 12h.1',
+up:'M14 3h7v7m0-7-7 7M3 14v7h7m-7 0 7-7',
+banner:'M2 6h20v12H2zM6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3',
+png:'M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18',
+animate:'M3 3h18v18H3zM9 7l7 5-7 5z',
+canvas:'M6 2h12v20H6zM11 18h2',wave:'M2 12q5-18 10 0t10 0M2 12q5 18 10 0t10 0'}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'
+brand.insertAdjacentHTML('afterbegin',icon('logo'))
+
+function dial(idx){
+const c=art.getContext('2d')
+c.clearRect(0,0,720,130)
+c.textAlign='center';c.font='24px Consolas'
+for(let j=0;j<=60;j++){
+const x=30+j*11
+c.fillStyle=j%10?'#847a79':'#e3d3bb'
+c.fillRect(x,102-(j%10===0?38:j%5===0?26:14),2,j%10===0?38:j%5===0?26:14)
+if(j%10===0)c.fillText(['20','60','250','1k','4k','8k','20k'][j/10],x,48)}
+let x=30+((idx*13+23)%60)*11
+c.fillStyle='#ee6658';c.fillRect(x-2,14,5,100)
+c.beginPath();c.moveTo(x-11,10);c.lineTo(x+11,10);c.lineTo(x,27);c.fill()
+}
+const tools=[
+['convert','Audio converter','Convert between MP3, WAV, FLAC, M4A, OGG and Opus.'],
+['trim','Audio trimmer','Cut a precise section and save it as a WAV.'],
+['normalize','Volume normalizer','Balance loudness to a −14 LUFS target. Export WAV.'],
+['beat','Beat preview','Make a faded MP3 clip up to 120 seconds.'],
+['split','Vocal separator','Split vocals and instrumentals.','Needs Demucs, PyTorch, torchaudio and HTDemucs weights.'],
+['key','BPM & key detector','Beta · Estimates 55–200 BPM and major or minor key from the first two minutes. Use at least 20 seconds.'],
+['words','Vocal transcription','Turn vocals into editable text.','Needs Whisper model weights for the installed FFmpeg filter. Singing accuracy may vary.'],
+['cover','Cover art generator','Add a title to your image for a 3000 × 3000 cover.'],
+['wave','Audio visualizer','Render your track as a 720p waveform video with audio.'],
+['png','Transparent PNG maker','Remove a solid color across your image.'],
+['up','Image upscaler','Double dimensions with Lanczos resampling. Up to 12 MP.'],
+['banner','Banner resizer','Center-crop for Spotify or SoundCloud headers.'],
+['animate','Animated cover','Create a six-second square MP4 zoom loop.'],
+['canvas','Spotify Canvas','Turn an image into a 540 × 960 six-second MP4 loop.']]
+
+
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const ctx=matrix.getContext('2d')
+let frame,last=-100
+function paint(time){
+ const w=matrix.clientWidth,h=matrix.clientHeight
+ ctx.clearRect(0,0,w,h)
+ const narrow=w<760,step=narrow?5:7,t=time*.00045
+ for(let side=0;side<2;side++){
+  const span=narrow?w*.24:Math.min(w*.32,w/2-195)
+  for(let x=0;x<span;x+=step){
+   const f=x/span,phase=f*6.2+side*2.3+t
+   const mid=h*(.45+.14*Math.sin(phase))
+   const spread=h*(.12+.21*(1+Math.cos(phase*1.35-t*1.5))*.5)
+   const rows=narrow?9:22
+   for(let j=-rows;j<=rows;j++){
+    const a=j/rows,y=mid+spread*a+Math.sin(phase+a*4)*h*.055
+    const intensity=Math.pow(1-Math.abs(a),.7)*(1-Math.pow(f,1.7))
+    const signal=.5+.5*Math.cos(a*9+f*8-t*2)
+    ctx.globalAlpha=intensity*(.24+.72*signal)
+    ctx.fillStyle=side?(signal>.72?'#ff718c':'#c94a8b'):(signal>.72?'#c0a2ff':'#8769ee')
+    const px=side?w-x:x,size=signal>.8?2.5:1.65
+    ctx.fillRect(px,y,size,size)
+   }
+  }
+ }
+ ctx.globalAlpha=1
+}
+function animate(now){
+ if(reduced.matches||document.hidden)return
+ if(now-last>=42){paint(now);last=now}
+ frame=requestAnimationFrame(animate)
+}
+function resetMatrix(){
+ cancelAnimationFrame(frame)
+ const d=Math.min(devicePixelRatio,2)
+ matrix.width=matrix.clientWidth*d;matrix.height=matrix.clientHeight*d
+ ctx.setTransform(d,0,0,d,0,0)
+ paint(0)
+ if(!reduced.matches&&!document.hidden)frame=requestAnimationFrame(animate)
+}
+reduced.addEventListener('change',resetMatrix)
+addEventListener('resize',resetMatrix)
+document.addEventListener('visibilitychange',resetMatrix)
+resetMatrix()
+
+let blob,active=0,opened=-1
+const categories=[
+ ['Audio',[0,1,2,6]],
+ ['Music & Beats',[3,5,8,4]],
+ ['Photos',[7,9,10,11,12,13]]
+]
+const summaries=['MP3, WAV, FLAC and more','Cut a section to WAV','Balance loudness to −14 LUFS','Create a faded MP3 excerpt','Separate vocals and instruments','Estimate tempo and musical key','Turn vocals into text','Design a square release cover','Make a waveform video','Remove a solid background color','Enlarge an image 2×','Spotify and SoundCloud headers','Loop a square cover in motion','Create a vertical video loop']
+const triggers=[...bar.querySelectorAll('button')]
+const rows=()=>[...list.querySelectorAll('button')]
+function dismiss(restore=false){
+ if(opened<0)return
+ const b=triggers[opened]
+ opened=-1
+ menu.hidden=true
+ b.setAttribute('aria-expanded','false')
+ if(restore)b.focus()
+}
+function alignMenu(){
+ if(opened<0)return
+ const r=triggers[opened].getBoundingClientRect(),root=bar.getBoundingClientRect()
+ const x=opened===3||innerWidth<=760?innerWidth/2:(r.left+r.right)/2
+ menu.style.left=Math.max(10,Math.min(innerWidth-menu.offsetWidth-10,x-menu.offsetWidth/2))-root.left+'px'
+ menu.style.maxHeight=Math.max(110,innerHeight-root.bottom-24)+'px'
+}
+function draw(){
+ list.replaceChildren()
+ categories.forEach(([name,ids],j)=>{
+  if(opened!==3&&opened!==j)return
+  const section=document.createElement('section')
+  section.setAttribute('aria-label',name)
+  if(opened===3)section.innerHTML='<h2>'+name+'</h2>'
+  for(const i of ids){
+   const [k,n,d,p]=tools[i]
+   const terms=[name,n,d,k,summaries[i],k==='key'?'tempo reader':'',p?'planned':k==='key'?'beta':''].join(' ').toLowerCase()
+   if(!query.value.trim().toLowerCase().split(/\s+/).every(w=>terms.includes(w)))continue
+   const b=document.createElement('button')
+   b.dataset.tool=k
+   b.innerHTML=icon(k)+'<span>'+n+'<em>'+summaries[i]+'</em></span>'+(p?'<small>Planned</small>':k==='key'?'<small class=beta>Beta</small>':'')
+   if(i===active)b.setAttribute('aria-current','page')
+   b.onclick=()=>{dismiss();if(i!==active)openTool(i);heading.focus({preventScroll:true})}
+   section.append(b)
+  }
+  if(section.querySelector('button'))list.append(section)
+ })
+ if(!list.childElementCount)list.textContent='No matching tools. Try a format or a tool name.'
+ menu.scrollTop=0
+}
+function reveal(j,focusRow=0){
+ dismiss()
+ opened=j
+ const b=triggers[j]
+ b.setAttribute('aria-expanded','true')
+ menu.setAttribute('aria-label',b.textContent.trim())
+ menu.hidden=false
+ menu.classList.toggle('full',j===3)
+ searchBox.hidden=j!==3
+ query.value=''
+ draw();alignMenu()
+ if(focusRow)rows().at(focusRow>0?0:-1)?.focus()
+ else if(j===3)query.focus({preventScroll:true})
+}
+triggers.forEach((b,j)=>{
+ b.setAttribute('aria-controls','menu')
+ b.setAttribute('aria-expanded','false')
+ b.onclick=()=>opened===j?dismiss(true):reveal(j)
+ b.onkeydown=e=>{
+  if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();reveal(j,e.key==='ArrowDown'?1:-1)}
+ }
+})
+bar.addEventListener('keydown',e=>{
+ const k=e.key
+ if(k==='Escape'&&opened>=0){e.preventDefault();dismiss(true);return}
+ if(e.target!==query&&['ArrowLeft','ArrowRight'].includes(k)){
+  e.preventDefault()
+  const j=(triggers.indexOf(e.target)>=0?triggers.indexOf(e.target):opened)
+  const next=(j+(k==='ArrowRight'?1:3))%4
+  triggers[next].focus()
+  if(opened>=0)reveal(next,1)
+  return
+ }
+ if(opened<0)return
+ const items=rows(),idx=items.indexOf(e.target)
+ if(e.target===query&&k==='Enter'){e.preventDefault();items[0]?.click();return}
+ if(e.target===query&&!['ArrowDown','ArrowUp'].includes(k))return
+ if(!items.length)return
+ if(['ArrowUp','ArrowDown','Home','End'].includes(k)){
+  e.preventDefault()
+  items[k==='Home'?0:k==='End'?items.length-1:idx<0?(k==='ArrowDown'?0:items.length-1):(idx+(k==='ArrowDown'?1:-1)+items.length)%items.length].focus()
+ }
+ if(k==='Tab'&&triggers.includes(e.target)&&!e.shiftKey){e.preventDefault();(opened===3?query:items[0]).focus()}
+ else if(k==='Tab'&&e.shiftKey&&(e.target===query||idx===0&&opened!==3)){e.preventDefault();dismiss(true)}
+})
+query.oninput=draw
+document.addEventListener('pointerdown',e=>{if(!bar.contains(e.target))dismiss()})
+document.addEventListener('focusin',e=>{if(!bar.contains(e.target))dismiss()})
+window.addEventListener('resize',alignMenu)
+function clearResult(){if(blob)URL.revokeObjectURL(blob);result.replaceChildren()}
+const field=(label,name,type='text',value='',extra='')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+value+'" '+extra+' required></label>'
+const select=(label,name,options)=>'<label>'+label+'<select name="'+name+'">'+options.split(' ').map(v=>'<option>'+v+'</option>').join('')+'</select></label>'
+function openTool(i){
+let [k,n,d,p]=tools[i],audio=i<7||k==='wave'
+
+active=i
+document.body.classList.toggle('visual',i>=7)
+categories.forEach(([,ids],j)=>triggers[j].classList.toggle('chosen',ids.includes(i)))
+dial(i);clearResult()
+heading.textContent=n;description.textContent=p?'Planned · '+p:k==='convert'?'Paste a direct audio link or upload a file.':d
+editor.innerHTML=''
+if(p){editor.innerHTML='<button type=button class=go>Choose another tool</button>';editor.firstChild.onclick=()=>browse.click();return}
+let opts=''
+if(k==='convert')opts=select('Output format','format','mp3 wav flac m4a ogg opus')
+if(k==='banner')opts=select('Platform','platform','Spotify SoundCloud')+'<p>Spotify 2660 × 1140 · SoundCloud 2480 × 520</p>'
+if(['trim','beat'].includes(k))opts='<div class=row>'+field('Start (seconds)','start','number',0,'min=0 step=0.01')+field('Length (seconds)','length','number',30,'min=0.1 step=0.01')+'</div>'
+if(k==='cover')opts=field('Cover title','title','text','','maxlength=60')
+if(['cover','wave','png'].includes(k))opts+=field(k==='png'?'Color to remove':'Foreground color','color','color',k==='wave'?'#b199ff':'#ffffff')
+if(k==='png')opts+=field('Color tolerance (0–255)','tolerance','number',20,'min=0 max=255')
+
+const upload='<label class=drop>'+icon('upload')+(audio?'Upload audio':'Choose an image')+'<input type=file name=file accept="'+(audio?'audio/*':'image/png,image/jpeg,image/webp')+'"></label>'
+editor.innerHTML='<div class="pick '+(audio?'':'image')+'">'+(audio?'<svg viewBox="0 0 24 24"><path d="M10 14l4-4M8 10l-3 3a4 4 0 0 0 6 6l3-3M16 14l3-3a4 4 0 0 0-6-6l-3 3"/></svg><input type=url name=url placeholder="Paste audio link…" aria-label="Audio link">':'')+upload+'</div><p class=hint></p>'+(k==='convert'?'':opts)+'<div class=actions>'+(k==='convert'?opts:'')+'<button class=go>'+({key:'Analyze audio',convert:'Convert',trim:'Trim audio',normalize:'Normalize',beat:'Create preview',png:'Remove color',up:'Upscale image',banner:'Resize banner',cover:'Create cover'}[k]||'Create video')+' →</button></div>'
+const pick=editor.querySelector('.pick'),hint=editor.querySelector('.hint'),fileInput=editor.elements.file,urlInput=editor.elements.url
+if(k==='convert')editor.querySelector('.actions label').className='format'
+const tip=audio?'Drop audio · 500 MB max · Direct HTTPS only':'or drop a PNG, JPEG or WebP here'
+hint.textContent=tip
+fileInput.onchange=()=>{if(urlInput)urlInput.value='';hint.textContent=fileInput.files[0]?.name||tip}
+if(urlInput)urlInput.oninput=()=>{fileInput.value='';hint.textContent=urlInput.value?'Direct HTTPS audio only · Host must allow browser access · No redirects':tip}
+pick.ondragover=e=>{e.preventDefault();pick.classList.add('drag')}
+pick.ondragleave=()=>pick.classList.remove('drag')
+pick.ondrop=e=>{e.preventDefault();pick.classList.remove('drag');if(!fileInput.disabled&&e.dataTransfer.files.length){fileInput.files=e.dataTransfer.files;fileInput.onchange();clearResult()}}
+editor.oninput=clearResult
+editor.onsubmit=async e=>{
+e.preventDefault()
+let data=new FormData(editor),file=data.get('file'),address=data.get('url')
+let link=!!address,problem=''
+function fail(message){problem=message;throw Error(message)}
+if(fileInput.files.length>1){result.textContent='Please drop one file at a time.';return}
+if(!link&&!file.size){result.textContent=audio?'Choose an audio file or paste a direct link.':'Choose an image first.';return}
+data.delete('file');data.delete('url');data.set('tool',k)
+clearResult()
+const controls=[...editor.elements]
+controls.forEach(b=>b.disabled=true)
+const current=controls.at(-1)
+try{
+if(link){
+result.textContent='Reading audio link…'
+let u=new URL(address)
+if(u.protocol!=='https:'||u.username||u.password)fail('Use a public HTTPS audio file without a login.')
+let r=await fetch(u,{credentials:'omit',signal:AbortSignal.timeout(90000),redirect:'error',referrerPolicy:'no-referrer'})
+if(!r.ok)fail('The host returned HTTP '+r.status+'. Try uploading a file.')
+const mime=r.headers.get('Content-Type')||''
+if(!/^(audio\/|application\/(octet-stream|ogg|flac))/i.test(mime))fail('This link did not return audio. Use a direct file URL.')
+if(+r.headers.get('Content-Length')>524288000)fail('Use a file up to 500 MB.')
+let parts=[],total=0,reader=r.body.getReader()
+while(true){
+ const {done,value}=await reader.read()
+ if(done)break
+ total+=value.length
+ if(total>524288000||!current.isConnected){await reader.cancel();fail('Use a file up to 500 MB.')}
+ parts.push(value)
+}
+file=new Blob(parts,{type:mime})}
+if(!current.isConnected)return
+link=false
+if(!file.size||file.size>524288000)fail('Choose a nonempty file up to 500 MB.')
+result.textContent='Processing locally…'
+let r=await fetch('/?'+new URLSearchParams(data),{method:'POST',headers:{'X-Skydive':'1'},body:file})
+if(!r.ok)fail(r.status===422?await r.text():'Local processing failed. Check the preview server.')
+if(k==='key'){
+ const info=await r.json()
+ if(current.isConnected)result.textContent=(info.bpm?info.bpm+' BPM':'Tempo uncertain')+' · '+(info.key||'Key uncertain')+' — Estimate only. Half or double tempo is possible.'
+ return
+}
+let output=await r.blob()
+if(!current.isConnected)return
+blob=URL.createObjectURL(output)
+let ext=r.headers.get('X-Ext'),tag=ext==='.png'?'img':ext==='.mp4'?'video':'audio'
+let preview=document.createElement(tag);preview.controls=true;preview.src=blob
+let a=document.createElement('a');a.href=blob;a.download=k+ext;a.textContent='Download '+ext.slice(1).toUpperCase()
+result.replaceChildren(preview,a)
+}catch{if(current.isConnected)result.textContent=problem||(link?'Cannot read the link. Check for redirects or browser access restrictions (CORS), or upload the file.':'Export failed. Check the file format, size and settings.')}
+finally{controls.forEach(b=>b.disabled=false)}
+}}
+openTool(0)
+</script></html>
+
+
+
+
+
+
+
+
+
