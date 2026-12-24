@@ -1,10 +1,10 @@
 // Single-thread FFmpeg in an isolated, disposable worker, compatible with Pages.
 self.onmessage=async({data:{q,bytes}})=>{
+ let logs=''
  try{
  const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core'
  importScripts(base+'.js')
  const ff=await createFFmpegCore({mainScriptUrlOrBlob:base+'.js#'+btoa(JSON.stringify({wasmURL:base+'.wasm'}))})
- let logs=''
  ff.setLogger(({message})=>{logs=(logs+'\n'+message).slice(-5000)})
  ff.FS.writeFile('input',bytes)
  postMessage({status:'Processing on this device…'})
@@ -17,6 +17,7 @@ self.onmessage=async({data:{q,bytes}})=>{
   if(code!==0)throw Error(logs.slice(-500))
  }
  if(tool==='convert')ext=q.format
+ if(ext==='opus')args.push('-c:a','opus','-strict','-2','-ar','48000','-b:a','128k')
  if(tool==='normalize'){
   const filter='loudnorm=I=-14:TP=-1.5:LRA=11'
   run(['-vn','-af',filter+':print_format=json','-f','null','-'])
@@ -52,3 +53,6 @@ self.onmessage=async({data:{q,bytes}})=>{
  postMessage({output,ext},[output.buffer])
  }catch(e){postMessage({error:String(e)})}
 }
+
+
+

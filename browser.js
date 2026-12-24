@@ -1,7 +1,7 @@
 function check(ok,message){if(!ok)throw Error(message)}
 function runWorker(script,data,transfer,progress){
  return new Promise((resolve,reject)=>{
- const worker=new Worker(new URL(script,import.meta.url),{type:script==='engine.js'?'classic':'module'})
+ const worker=new Worker(new URL(script+'?v=2',import.meta.url),{type:script==='engine.js'?'classic':'module'})
  const timeout=setTimeout(()=>finish(null,'Processing timed out. Try a shorter file.'),1200000)
  function finish(value,error){
   clearTimeout(timeout);worker.terminate()
@@ -118,3 +118,4 @@ function estimate(x){
  const key=keys[0].score>.55&&keys[0].score-keys[1].score>.035&&chroma.filter(n=>n>Math.max(...chroma)*.13).length>=3?keys[0].name:null
  return {key,bpm}
 }
+
