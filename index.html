@@ -244,7 +244,15 @@ addEventListener('resize',resetMatrix)
 document.addEventListener('visibilitychange',resetMatrix)
 resetMatrix()
 
-let blob,active=0,opened=-1
+const web=location.port!=='8765'||location.hostname!=='127.0.0.1'
+if(web){
+ document.querySelector('header small').innerHTML='<i></i>On-device processing'
+ document.querySelector('footer').textContent='Processed in your browser · Media engine and AI models load on demand'
+ tools[4]=['split','Vocal separator','Beta · Vocals and backing track as WAVs. First use loads HTDemucs (~181 MB plus runtime). Desktop recommended. Up to 5 minutes.']
+ tools[6]=['words','Vocal transcription','Beta · English speech to text. First use loads Whisper Tiny (~42 MB plus runtime). Up to 5 minutes. Verify text, especially singing and non-speech.']
+ tools[10][2]='Double image dimensions with browser resampling. Up to 12 MP.'
+}
+let extraURL,blob,active=0,opened=-1
 const categories=[
  ['Audio',[0,1,2,6]],
  ['Music & Beats',[3,5,8,4]],
@@ -277,11 +285,11 @@ function draw(){
   if(opened===3)section.innerHTML='<h2>'+name+'</h2>'
   for(const i of ids){
    const [k,n,d,p]=tools[i]
-   const terms=[name,n,d,k,summaries[i],k==='key'?'tempo reader':'',p?'planned':k==='key'?'beta':''].join(' ').toLowerCase()
+   const terms=[name,n,d,k,summaries[i],k==='key'?'tempo reader':'',p?'planned':['key','split','words'].includes(k)?'beta':''].join(' ').toLowerCase()
    if(!query.value.trim().toLowerCase().split(/\s+/).every(w=>terms.includes(w)))continue
    const b=document.createElement('button')
    b.dataset.tool=k
-   b.innerHTML=icon(k)+'<span>'+n+'<em>'+summaries[i]+'</em></span>'+(p?'<small>Planned</small>':k==='key'?'<small class=beta>Beta</small>':'')
+   b.innerHTML=icon(k)+'<span>'+n+'<em>'+summaries[i]+'</em></span>'+(p?'<small>Planned</small>':['key','split','words'].includes(k)?'<small class=beta>Beta</small>':'')
    if(i===active)b.setAttribute('aria-current','page')
    b.onclick=()=>{dismiss();if(i!==active)openTool(i);heading.focus({preventScroll:true})}
    section.append(b)
@@ -340,7 +348,7 @@ query.oninput=draw
 document.addEventListener('pointerdown',e=>{if(!bar.contains(e.target))dismiss()})
 document.addEventListener('focusin',e=>{if(!bar.contains(e.target))dismiss()})
 window.addEventListener('resize',alignMenu)
-function clearResult(){if(blob)URL.revokeObjectURL(blob);result.replaceChildren()}
+function clearResult(){if(extraURL)URL.revokeObjectURL(extraURL);if(blob)URL.revokeObjectURL(blob);result.replaceChildren()}
 const field=(label,name,type='text',value='',extra='')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+value+'" '+extra+' required></label>'
 const select=(label,name,options)=>'<label>'+label+'<select name="'+name+'">'+options.split(' ').map(v=>'<option>'+v+'</option>').join('')+'</select></label>'
 function openTool(i){
@@ -362,7 +370,7 @@ if(['cover','wave','png'].includes(k))opts+=field(k==='png'?'Color to remove':'F
 if(k==='png')opts+=field('Color tolerance (0–255)','tolerance','number',20,'min=0 max=255')
 
 const upload='<label class=drop>'+icon('upload')+(audio?'Upload audio':'Choose an image')+'<input type=file name=file accept="'+(audio?'audio/*':'image/png,image/jpeg,image/webp')+'"></label>'
-editor.innerHTML='<div class="pick '+(audio?'':'image')+'">'+(audio?'<svg viewBox="0 0 24 24"><path d="M10 14l4-4M8 10l-3 3a4 4 0 0 0 6 6l3-3M16 14l3-3a4 4 0 0 0-6-6l-3 3"/></svg><input type=url name=url placeholder="Paste audio link…" aria-label="Audio link">':'')+upload+'</div><p class=hint></p>'+(k==='convert'?'':opts)+'<div class=actions>'+(k==='convert'?opts:'')+'<button class=go>'+({key:'Analyze audio',convert:'Convert',trim:'Trim audio',normalize:'Normalize',beat:'Create preview',png:'Remove color',up:'Upscale image',banner:'Resize banner',cover:'Create cover'}[k]||'Create video')+' →</button></div>'
+editor.innerHTML='<div class="pick '+(audio?'':'image')+'">'+(audio?'<svg viewBox="0 0 24 24"><path d="M10 14l4-4M8 10l-3 3a4 4 0 0 0 6 6l3-3M16 14l3-3a4 4 0 0 0-6-6l-3 3"/></svg><input type=url name=url placeholder="Paste audio link…" aria-label="Audio link">':'')+upload+'</div><p class=hint></p>'+(k==='convert'?'':opts)+'<div class=actions>'+(k==='convert'?opts:'')+'<button class=go>'+({words:'Transcribe',split:'Separate stems',key:'Analyze audio',convert:'Convert',trim:'Trim audio',normalize:'Normalize',beat:'Create preview',png:'Remove color',up:'Upscale image',banner:'Resize banner',cover:'Create cover'}[k]||'Create video')+' →</button></div>'
 const pick=editor.querySelector('.pick'),hint=editor.querySelector('.hint'),fileInput=editor.elements.file,urlInput=editor.elements.url
 if(k==='convert')editor.querySelector('.actions label').className='format'
 const tip=audio?'Drop audio · 500 MB max · Direct HTTPS only':'or drop a PNG, JPEG or WebP here'
@@ -408,7 +416,13 @@ if(!current.isConnected)return
 link=false
 if(!file.size||file.size>524288000)fail('Choose a nonempty file up to 500 MB.')
 result.textContent='Processing locally…'
-let r=await fetch('/?'+new URLSearchParams(data),{method:'POST',headers:{'X-Skydive':'1'},body:file})
+let r
+if(web){
+ try{
+ const {processMedia}=await import('./browser.js')
+ r=await processMedia(file,data,status=>{if(current.isConnected)result.textContent=status})
+ }catch(e){fail(e.message)}
+}else r=await fetch('/?'+new URLSearchParams(data),{method:'POST',headers:{'X-Skydive':'1'},body:file})
 if(!r.ok)fail(r.status===422?await r.text():'Local processing failed. Check the preview server.')
 if(k==='key'){
  const info=await r.json()
@@ -421,12 +435,26 @@ blob=URL.createObjectURL(output)
 let ext=r.headers.get('X-Ext'),tag=ext==='.png'?'img':ext==='.mp4'?'video':'audio'
 let preview=document.createElement(tag);preview.controls=true;preview.src=blob
 let a=document.createElement('a');a.href=blob;a.download=k+ext;a.textContent='Download '+ext.slice(1).toUpperCase()
-result.replaceChildren(preview,a)
+if(k==='words'){
+ const field=document.createElement('textarea')
+ field.rows=8;field.readOnly=true;field.setAttribute('aria-label','Transcript')
+ field.style.cssText='width:100%;padding:15px;background:#191922;color:white;font:inherit'
+ field.value=await output.text()
+ if(current.isConnected)result.replaceChildren(field,a)
+}else if(k==='split'){
+ a.textContent='Download vocals · WAV'
+ extraURL=URL.createObjectURL(r.instrumental)
+ const backing=document.createElement('audio');backing.controls=true;backing.src=extraURL
+ const second=document.createElement('a');second.href=extraURL;second.download='instrumental.wav';second.textContent='Download backing track · WAV'
+ result.replaceChildren(preview,a,backing,second)
+}else result.replaceChildren(preview,a)
 }catch{if(current.isConnected)result.textContent=problem||(link?'Cannot read the link. Check for redirects or browser access restrictions (CORS), or upload the file.':'Export failed. Check the file format, size and settings.')}
 finally{controls.forEach(b=>b.disabled=false)}
 }}
 openTool(0)
 </script></html>
+
+
 
 
 
